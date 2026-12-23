@@ -242,18 +242,35 @@ if (VIDEOS.length) {
   document.getElementById("video-spot").hidden = false;
 }
 
-// Hand picks
-if (MY_PICKS.length) {
-  document.getElementById("my-picks").hidden = false;
-  document.getElementById("mine").innerHTML = MY_PICKS.map(p => `
-    <a class="card mine" href="${esc(withTag(p.url))}" ${ext} data-track="mine-${esc(p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}">
-      ${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : ""}
-      <span class="cat">Malfoid's pick</span>
-      <h3>${esc(p.title)}</h3>
-      ${p.note ? `<p>${esc(p.note)}</p>` : ""}
-      <span class="cta">View on Amazon →</span>
-    </a>`).join("");
-}
+// Hand picks - load from data/products.json
+fetch('data/products.json')
+  .then(r => r.json())
+  .then(data => {
+    const picks = data.products || [];
+    if (!picks.length) return;
+    document.getElementById("my-picks").hidden = false;
+    document.getElementById("mine").innerHTML = picks.slice(0, 12).map(p => `
+      <a class="card mine" href="${esc(p.url)}" ${ext} data-track="mine-${esc(p.asin)}">
+        ${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : ""}
+        <span class="cat">Malfoid's pick</span>
+        <h3>${esc(p.title)}</h3>
+        <span class="cta">View on Amazon →</span>
+      </a>`).join("");
+  })
+  .catch(() => {
+    // Fallback to static MY_PICKS if JSON not available
+    if (MY_PICKS.length) {
+      document.getElementById("my-picks").hidden = false;
+      document.getElementById("mine").innerHTML = MY_PICKS.map(p => `
+        <a class="card mine" href="${esc(withTag(p.url))}" ${ext} data-track="mine-${esc(p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"))}">
+          ${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : ""}
+          <span class="cat">Malfoid's pick</span>
+          <h3>${esc(p.title)}</h3>
+          ${p.note ? `<p>${esc(p.note)}</p>` : ""}
+          <span class="cta">View on Amazon →</span>
+        </a>`).join("");
+    }
+  });
 
 // Daily rotation: same picks for everyone on a given day, new set each midnight
 function seededShuffle(arr, seed) {
